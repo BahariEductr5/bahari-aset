@@ -1,5 +1,6 @@
 // CARA MAIN Penjaga Angka. Rupa 3D ada di dunia.js.
 import * as T from 'three';
+import { buatPejalan } from './ruko.js';
 import { siapAir, siapAlam, waktu, SURYA_WFC, buatPulau, buatHumus, buatPeti, KEMAH, ARENA, AWAL, LANTAI, SKALA, TEMPAT, diLantai, tinggi, pandang, GEROBAK, buatOrang, siapWarga, buatJeruk } from './dunia.js';
 import { buatRobot } from './robot.js';
 import { siapNama, pemain as namaPemain, catat, buatKartu, ulangSkor, SKOR } from './skor.js';
@@ -45,7 +46,7 @@ pasangMutu(R, () => { ringan.value = mutu.efek ? 0 : 1; ukur(); }); R.shadowMap.
 const langit = new T.HemisphereLight(0xffffff, 0xc9b890, 1.35), surya = new T.DirectionalLight(0xfff0cf, 2.3), pelita = new T.PointLight(0xffc878, 0, 15, 1.1);
 pasangBayangan(surya); const debu = buatDebu(adegan);
 adegan.add(langit, surya, surya.target, pelita); adegan.fog = new T.Fog(0xd3dfe2, 40, 95); adegan.background = new T.Color(0xd3dfe2);
-await Promise.all([siapAir(), siapWarga()]); const pulau = buatPulau(adegan), humus = await buatHumus(); adegan.add(humus.akar); await muatKepala(); await siapAlam;
+await Promise.all([siapAir(), siapWarga()]); const pulau = buatPulau(adegan), humus = await buatHumus(); adegan.add(humus.akar); await muatKepala(); await siapAlam; const pejalan = buatPejalan(adegan);
 const cincin = (r, c, o) => { const m = new T.Mesh(new T.RingGeometry(r - .1, r, 48), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.y = .13; m.visible = false; adegan.add(m); return m; };
 const lingkar = cincin(1, 0xffffff, .95), tujuan = cincin(.5, 0xffffff, .8);
 const isiLingkar = new T.Mesh(new T.CircleGeometry(1, 40), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .16, depthWrite: false })); isiLingkar.rotation.x = -Math.PI / 2; isiLingkar.position.y = .12; adegan.add(isiLingkar);
@@ -122,7 +123,9 @@ function tibaAlun() {
   setTimeout(() => { if (kend !== alun || babak !== 'boat') return; main = false; layarTamat('Alun-alun beres!', 'Humus sudah paham garis bilangan. Bang Ojek mengantarnya ke titian WFC.', [['Waktu', jam(waktu) + (baru ? ', rekor baru!' : '')], ['Rekor waktumu', jam(rek)], ['Jawaban tepat', B.benar], ['Jawaban keliru', B.salah], ['Uang jajan', rp(S.uang)]], 'alun', SKOR.alun(B.salah, waktu)); $('kapal').textContent = 'Lanjut ke WFC'; lanjut = mulaiWfc; }, 900);
 }
 // masuk WFC dengan uang jajan yang sudah dikumpulkan
-function mulaiWfc() { const u = S.uang; mulai(); S.uang = u; hudEnergi(); $('awal').hidden = true; main = true; }
+function mulaiWfc() { const u = S.uang; mulai(); S.uang = u; hudEnergi(); $('awal').hidden = true; main = true; bukaJalan(); }
+// pembuka: Humus memandang jalan ruko, lalu kamera berputar ke titian sesudah Kakek Nakhoda selesai bicara
+function bukaJalan() { pembuka = 1; dekat = true; yaw = 0; miring = 1; mundur = 1; humus.akar.rotation.y = 0; yDasar = 0; lihat.set(S.x, 1.1, S.z); kamera.position.set(S.x - 1.2, 3.6, S.z - 10); }
 function mulaiBoat() {
   alun && kend === alun && alun.selesai(); jalur && jalur.selesai(); sekolah && sekolah.selesai(); document.body.classList.remove('darat'); kend = siapBoat(); babak = 'boat'; document.body.classList.add('sungai'); S.booster = []; S.efek = {}; S.angin = S.bos = null; $('dialog').hidden = true; $('toko').hidden = true; HUDWFC.forEach((i) => ($(i).style.display = i === 'popup' ? '' : 'none')); $('energi').parentElement.style.display = 'none'; $('tamat').hidden = true; $('awal').hidden = true; main = true; hudEnergi(); boat.malam(hari); kosongkanLabel(); boat.mulai(humus, S.uang); humus.ekspresi && humus.ekspresi(0, .1);
   bicara([['Bang Jali', 'Pegang yang kuat, Humus! Kita menyusuri Sungai Pengabuan ke dermaga Teluk Nilau.'], ['Bang Jali', 'Sungainya ramai hari ini, dan ada enam gerbang pelampung di depan.']], () => { kabar('Berangkat!', 'Geser joystick ke kiri dan kanan'); label('gerbang', 'rintangan'); });
@@ -277,7 +280,7 @@ let zum = 1; $('layar').addEventListener('wheel', (e) => { zum = Math.min(1.5, M
 // ---------- gerak ----------
 function tabrak(o, r) { for (const h of pulau.halang) { const dx = o.x - h.x, dz = o.z - h.z, d = Math.hypot(dx, dz), m = h.r + r; if (d < m) { const q = d || .01; o.x = h.x + dx / q * m; o.z = h.z + dz / q * m; } } diLantai(o, r); }
 const putar = (a, b, t) => a + (((b - a + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI) * t;
-let yaw = Math.PI, yawAtas = Math.PI, diam = 0, miring = 1, langkah = 0;
+let pembuka = 0, yaw = Math.PI, yawAtas = Math.PI, diam = 0, miring = 1, langkah = 0;
 function pemain(dt) {
   let x = stik.x + ((tekan.d || tekan.arrowright ? 1 : 0) - (tekan.a || tekan.arrowleft ? 1 : 0)), z = stik.y + ((tekan.s || tekan.arrowdown ? 1 : 0) - (tekan.w || tekan.arrowup ? 1 : 0)); const l = Math.hypot(x, z);
   if (l > .1) { S.ke = S.antre = null; if (l > 1) { x /= l; z /= l; } { const a = (dekat ? yaw : yawAtas) + Math.PI, c = Math.cos(a), s = Math.sin(a); [x, z] = [x * c + z * s, -x * s + z * c]; } }
@@ -401,7 +404,8 @@ const lihat = new T.Vector3(AWAL.x, 1, AWAL.z);
 function gerakKamera(dt) {
   const tegak = innerWidth < innerHeight, j = zum * (tegak ? 1.25 : innerHeight < 450 ? 1.14 : 1.05), a = Math.min(1, dt * 6); lihat.lerp(v3.set(S.x, 1.1, S.z), a);
   const ty = tinggi(S.x, S.z); yDasar += (ty - yDasar) * Math.min(1, dt * 8);
-  if (dekat) { diam = Math.max(0, diam - dt); const diR = S.jk && Math.abs(S.x - GARIS.x) < 7 && !diam; mundur += ((S.jk && Math.abs(S.x - GARIS.x) < 7 ? (tegak ? 1.22 : 1.14) : 1) - mundur) * Math.min(1, dt * 2); if (diR) yaw = putar(yaw, Math.PI / 2, Math.min(1, dt * 2.2)); else if (S.laju > .2 && !diam && !S.hadap) { const q = ((S.arah - yaw + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI; if (Math.abs(q) < 2.4) yaw += q * Math.min(1, dt * 1.5); } const r = 7.6 * j * mundur; v3.set(S.x - Math.sin(yaw) * r, yDasar + 1.2 + 3 * j * miring * (1 + (mundur - 1) * 2.4), S.z - Math.cos(yaw) * r); kamera.position.lerp(v3, Math.min(1, dt * 9)); kamera.lookAt(lihat.x + Math.sin(yaw) * 3, yDasar + 1.9, lihat.z + Math.cos(yaw) * 3); }
+  if (pembuka && main && $('dialog').hidden) { pembuka -= dt / 1.3; const t = Math.max(0, pembuka); yaw = Math.PI * (1 - t * t * (3 - 2 * t)); if (S.laju < .2) humus.akar.rotation.y = yaw; if (pembuka <= 0) pembuka = 0; }
+  if (dekat) { diam = Math.max(0, diam - dt); const diR = S.jk && Math.abs(S.x - GARIS.x) < 7 && !diam; mundur += ((S.jk && Math.abs(S.x - GARIS.x) < 7 ? (tegak ? 1.22 : 1.14) : 1) - mundur) * Math.min(1, dt * 2); if (diR) yaw = putar(yaw, Math.PI / 2, Math.min(1, dt * 2.2)); else if (S.laju > .2 && !diam && !S.hadap) { const q = ((S.arah - yaw + Math.PI) % 6.2832 + 6.2832) % 6.2832 - Math.PI; if (Math.abs(q) < 2.4) yaw += q * Math.min(1, dt * 1.5); } const r = 7.6 * j * mundur * (1 + pembuka * (innerHeight < 450 ? 0 : .22)); v3.set(S.x - Math.sin(yaw) * r, yDasar + 1.2 + 3 * j * miring * (1 + (mundur - 1) * 2.4) * (1 - pembuka * .55), S.z - Math.cos(yaw) * r); kamera.position.lerp(v3, Math.min(1, dt * 9)); kamera.lookAt(lihat.x + Math.sin(yaw) * 3, yDasar + 1.9 + pembuka * .95, lihat.z + Math.cos(yaw) * 3); }
   else { v3.set(S.x - Math.sin(yawAtas) * 11.2 * j, yDasar + 13.2 * j * Math.min(1.2, miring), S.z - Math.cos(yawAtas) * 11.2 * j); kamera.position.lerp(v3, a); kamera.lookAt(lihat.x, yDasar + 1, lihat.z); }
   ikutSurya(surya, S.x, yDasar, S.z, SURYA_WFC); pelita.position.set(S.x, 3.2 + yDasar, S.z); pulau.awan.position.set(kamera.position.x, -12, kamera.position.z);
 }
@@ -425,7 +429,7 @@ function putaran(w) {
   }
   if (jalan()) langkahkan(dt);
   percik = percik.filter((p) => { p.t -= dt; p.vy -= 14 * dt; p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt; p.m.scale.setScalar(Math.max(.01, p.t * 1.6)); if (p.t > 0) return true; adegan.remove(p.m); return false; });
-  pulau.tik(w / 1000); if (peti.visible) peti.rotation.y = w / 900; sasaran(); gerakKamera(dt || .016); pandang.value.set(S.x, yDasar + 1.5, S.z); aturBayangan(adegan); debu.maju(dt); foto.aktif ? gambarFoto(adegan, pulau.awan) : gambarkan(R, adegan, kamera); if (++hitung % 6 === 0) gambarPeta();
+  pulau.tik(w / 1000); pejalan(dt, S.z, S.x); if (peti.visible) peti.rotation.y = w / 900; sasaran(); gerakKamera(dt || .016); pandang.value.set(S.x, yDasar + 1.5, S.z); aturBayangan(adegan); debu.maju(dt); foto.aktif ? gambarFoto(adegan, pulau.awan) : gambarkan(R, adegan, kamera); if (++hitung % 6 === 0) gambarPeta();
   pantau(w, main, 'WFC');
 }
 // keadaan yang menentukan suara, dikirim ke suara.js tiap gambar
