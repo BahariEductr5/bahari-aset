@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Penjaga Angka</title>
+<meta name="claude:search" content="Game petualangan 3D matematika berbahasa Indonesia. Pemain menggerakkan Humus berangkat sekolah, dimulai dari alun-alun kota Kuala Tungkal dengan tugu sebagai titik nol garis bilangan, di samping masjid ikonik kota, lalu melewati WFC Kuala Tungkal, titian di atas Sungai Pengabuan, dari sudut pandang atas seperti MMORPG, menembakkan gelembung positif dan negatif agar bilangan robot menjadi nol, membeli jajanan dengan uang jajan saat energi menipis, menolong warga untuk mendapat upah atau booster, melawan bos, menjawab soal dengan berdiri di garis bilangan raksasa, lalu mencari peti. Babak berikutnya mengemudikan speed boat di Sungai Pengabuan melewati gerbang jawaban bilangan bulat, lalu naik motor di jalan berlumpur memilih genangan paling dangkal, dan terakhir menolong tiga teman di sekolah lalu masuk ke kelas yang benar sebelum bel. Purwarupa untuk siswa SMP, topik bilangan bulat.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
+<style>
+:root{--navy:#012858;--tosca:#29c2d3;--kuning:#ffc93c;--biru:#8fd0ff;--kaca:rgba(1,40,88,.88)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b93bd;color:#fff;color-scheme:light}
+body{font:600 15px/1.35 'Baloo 2',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#layar{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vinyet{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 78% 82% at 50% 47%,rgba(30,20,12,0) 58%,rgba(30,20,12,.34) 100%)}
+.panel{background:var(--kaca);border-radius:16px}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="layar" aria-label="Kota Kuala Tungkal tempat Humus berpetualang"></canvas>
+<div id="vinyet" aria-hidden="true"></div>
+<div id="popup" class="sekilas" aria-hidden="true"></div>
+
+<style>
+#popup{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.pop{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:19px;color:#fff;text-shadow:0 2px 0 var(--navy),1px 0 0 var(--navy),-1px 0 0 var(--navy),0 -1px 0 var(--navy)}
+.pop i{display:block;font-style:normal;animation:naik 1.5s ease-out both}
+.pop.nol{font-size:26px;color:#8ff0bd}.pop.luka{color:#ff8d8d}.pop.besar{font-size:30px;color:var(--kuning)}
+@keyframes naik{0%{transform:translateY(6px) scale(.6);opacity:0}14%{transform:none;opacity:1}70%{opacity:1}100%{transform:translateY(-46px);opacity:0}}
+#kartu{position:fixed;left:10px;top:10px;width:178px;padding:8px 12px 10px}
+#kartu b{font-size:18px;line-height:1}#kartu div.baris{display:flex;justify-content:space-between;align-items:baseline}
+.bar{height:13px;margin-top:5px;border-radius:8px;background:#001a3b;overflow:hidden;position:relative}
+.bar span{display:block;height:100%;width:100%;transform-origin:left;transition:transform .2s}
+.bar em{position:absolute;inset:0;text-align:center;font:700 11px/14px 'Baloo 2',system-ui;color:#fff}
+#nyawa{background:#e5484d}#xp{background:var(--tosca)}
+#energi{background:#e08a00}#energi.tipis{background:#c2352b;animation:kedip .7s infinite alternate}@keyframes kedip{to{opacity:.45}}.uang{margin-top:5px;font-size:14px;line-height:1}#kartu .uang b{color:var(--kuning);font-size:17px}
+#misi{position:fixed;left:10px;top:142px;width:178px;padding:8px 12px;font-size:14px;line-height:1.25}
+#misi b{color:var(--kuning);display:block}
+#kanan{position:fixed;right:10px;top:10px;width:118px}
+#petaBungkus{padding:5px;text-align:center}
+#peta{width:108px;height:108px;display:block;border-radius:12px}
+#koor{font-size:13px;line-height:1.5}
+#alat{display:flex;gap:6px;margin-top:6px}
+#alat{flex-wrap:wrap}#alat button{flex:1 1 50px;height:44px;border:2px solid var(--tosca);border-radius:14px;background:var(--kaca);padding:0;font-size:14px;line-height:1.05}#kam{flex-basis:100%!important}
+#bos{position:fixed;left:50%;top:10px;transform:translateX(-50%);width:min(320px,calc(100% - 340px));text-align:center;padding:6px 14px 10px}
+#bos b{font-size:17px;line-height:1.2;white-space:pre-line}
+#bosBar{background:linear-gradient(90deg,#5aa9ff,#2f6fe0)}
+#kabar{position:fixed;left:0;right:0;top:27%;text-align:center;pointer-events:none;font-weight:800;font-size:clamp(24px,5vw,40px);line-height:1.1;text-shadow:0 3px 0 var(--navy),2px 0 0 var(--navy),-2px 0 0 var(--navy),0 -2px 0 var(--navy);padding:0 20px;opacity:0;transition:opacity .3s}
+#kabar small{display:block;font-size:.55em;font-weight:700;color:var(--kuning)}
+#kombo{position:fixed;right:18px;top:44%;text-align:right;pointer-events:none;line-height:.9;font-weight:800;color:var(--kuning);font-size:44px;text-shadow:0 3px 0 var(--navy);opacity:0;transition:opacity .25s}
+#kombo small{display:block;font-size:16px}
+</style>
+<section id="hud">
+  <div id="kartu" class="panel" role="button" tabindex="0" aria-haspopup="dialog"><div class="baris"><b id="namaH">Humus</b><span id="lv">Lv 1</span></div>
+    <div class="bar"><span id="nyawa"></span><em id="nyawaT">100</em></div><div class="bar"><span id="energi"></span><em id="energiT"></em></div><div class="bar" style="height:8px"><span id="xp"></span></div><div class="baris uang"><span>Uang jajan</span><b id="uang"></b></div></div>
+  <div id="misi" class="panel" aria-live="polite"><b id="misiJ">Misi</b><span id="misiT"></span></div>
+  <div id="kanan"><div id="petaBungkus" class="panel"><canvas id="peta" width="216" height="216"></canvas><span id="koor">(0, 0)</span></div>
+    <div id="alat"><button id="kam">Kamera</button><button id="mode">Sore</button><button id="suara">Bisu</button></div></div>
+  <button id="fotoB" aria-label="Mode foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.300 5.500 9.600 3.500h4.800l1.300 2H19A2.500 2.500 0 0 1 21.500 8v9.500A2.500 2.500 0 0 1 19 20H5a2.500 2.500 0 0 1-2.500-2.500V8A2.500 2.500 0 0 1 5 5.500z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12.600" r="3.700" fill="none" stroke="#fff" stroke-width="2"/></svg></button>
+  <div id="bos" class="panel" hidden><b id="bosN">Raja Salah</b><div class="bar"><span id="bosBar"></span><em id="bosT"></em></div></div>
+  <div id="kabar" class="sekilas" role="status"></div>
+  <div id="kombo" class="sekilas"></div>
+</section>
+
+<style>
+#stik{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:20px;width:128px;height:128px;border-radius:50%;background:rgba(1,40,88,.4);border:3px solid rgba(255,255,255,.85);touch-action:none}
+#stik span{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:#fff}
+#jurus{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:18px;display:grid;grid-template-columns:repeat(3,62px);gap:8px}
+#jurus button{position:relative;width:62px;height:62px;border-radius:50%;border:3px solid #fff;color:var(--navy);font-weight:800;font-size:25px;line-height:1;padding:0;overflow:hidden}
+#jurus .p{background:var(--kuning)}#jurus .n{background:var(--biru)}
+#jurus button:active{transform:scale(.92)}
+#jurus s{position:absolute;inset:0;background:rgba(1,40,88,.62);transform-origin:bottom;transform:scaleY(0)}
+.tirai{position:fixed;inset:0;background:rgba(1,20,45,.62);display:flex;align-items:center;justify-content:center;padding:16px}
+.kotak{width:min(520px,100%);max-height:100%;overflow:auto;background:#fff;color:var(--navy);border-radius:24px;padding:20px 22px}
+.kotak h1{margin:0;font-size:40px;line-height:1;font-weight:800}.kotak h2{margin:0 0 4px;font-size:26px;line-height:1.05;font-weight:800}
+.kotak p{margin:8px 0;font-size:16px;line-height:1.4}
+.cta{border:0;border-bottom:4px solid #c97a00;border-radius:14px;background:var(--kuning);color:var(--navy);font-weight:800;font-size:20px;min-height:50px;padding:4px 24px}
+.kotak dl{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:10px 0 14px;font-size:17px}.kotak dd{margin:0;font-weight:800;text-align:right}
+#aksi{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:1}
+#aksiB{border:3px solid #fff;border-radius:18px;background:#8ff0bd;color:var(--navy);font-weight:800;font-size:20px;line-height:1.1;min-height:54px;padding:4px 22px;box-shadow:0 4px 0 var(--navy);white-space:nowrap}
+#booster{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:360px}#booster button,#booster span{border:2px solid var(--kuning);border-radius:14px;background:var(--kaca);color:#fff;font-size:14px;line-height:1.1;min-height:44px;padding:4px 12px;display:flex;align-items:center}#booster span{border-color:#8ff0bd;min-height:32px}
+.sungai #bosN{font-size:28px;line-height:1.15}.darat #bosN{font-size:18px}.sungai #kabar{top:92px;font-size:clamp(20px,3.6vw,32px)}@media (max-width:560px){.sungai #kabar{top:345px}}
+#toko{z-index:4}#toko .kotak{padding:16px 20px}#kTeks{margin:4px 0 8px}
+.jajan{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #d5e3ec}.gbr svg{width:46px;height:46px;display:block}.ket{flex:1;line-height:1.15}.ket b{display:block;font-size:18px}.ket small{font-size:14px;color:#3a5674}
+.atur{width:46px;height:46px;border:0;border-radius:14px;background:#cfe6f5;color:var(--navy);font-weight:800;font-size:26px;line-height:1;padding:0}.jml{min-width:22px;text-align:center;font-size:20px}
+.kotak p.ringkas{margin:8px 0;font-weight:700;color:#0b6b43}.kotak p.kurang{color:#b3261e}
+#kTombol{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}#kTombol button{flex:1 1 130px;font-size:18px;line-height:1.15}#kTombol button:disabled{opacity:.4}
+.dua{display:flex;flex-wrap:wrap;gap:10px}.dua button{flex:1 1 170px;font-size:18px}
+.pucat{background:#dbe7ef;border-bottom-color:#a9bfce}.hijau{background:#8ff0bd;border-bottom-color:#2f9d68}.pilihan{border:3px solid var(--navy);border-radius:16px;background:#fff;color:var(--navy);font-weight:800;min-height:56px}
+#dialog{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#fff;color:var(--navy);border-radius:22px;padding:14px 18px;display:flex;gap:14px;align-items:center;z-index:3}
+#dialog div{flex:1}#dialog b{font-size:18px;color:#01637f}#dialog p{margin:2px 0 0;font-size:16px;line-height:1.35}
+@media (max-width:560px){#aksi{bottom:158px}#booster{width:calc(100vw - 20px);max-width:none}#booster button{font-size:13px;padding:4px 9px}#kabar{top:36%}#bos{top:252px;width:calc(100% - 32px)}#jurus{grid-template-columns:repeat(3,58px);gap:7px;bottom:22px}#jurus button{width:58px;height:58px}#stik{left:12px;width:112px;height:112px}#kartu,#misi{width:166px}#kombo{top:50%}}
+@media (min-width:561px){#alat{position:absolute;right:126px;top:0;width:74px;margin:0;flex-direction:column;flex-wrap:nowrap}#alat button,#kam{flex:none!important;width:100%;height:44px}#bos{width:min(320px,calc(100% - 570px))}#kombo{right:240px;top:auto;bottom:64px}}
+@media (max-height:430px){#misi{top:134px}#kartu{padding-top:5px}#stik{bottom:14px;width:116px;height:116px}#kabar{top:22%}}
+</style>
+<div id="stik" aria-label="Joystick untuk berjalan"><span id="tuas"></span><svg id="tangan" viewBox="0 0 48 48" aria-hidden="true" hidden><path d="M18 27V9a4 4 0 0 1 8 0v11l11 2.6a5 5 0 0 1 3.8 5.6L39 39a6 6 0 0 1-6 5H22a6 6 0 0 1-4.800-2.500L9 30.500a3.700 3.700 0 0 1 5.600-4.800z" fill="#ffc93c" stroke="#012858" stroke-width="3" stroke-linejoin="round"/></svg></div>
+<div id="laguK" class="sekilas" hidden><button id="lgK" aria-label="Buka pemutar lagu"><img class="sampul" alt=""><span class="nada" aria-hidden="true"><i></i><i></i><i></i></span><span class="judul"><b id="lgJ"></b><small id="lgN"></small></span></button><button id="lgP" class="ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><button id="lgL" class="ikon" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500v13a1 1 0 0 0 1.540.840L16 13.200V18.500a.700.700 0 0 0 .700.700h1.600a.700.700 0 0 0 .700-.700v-13a.700.700 0 0 0-.700-.700h-1.600a.700.700 0 0 0-.700.700v5.300L6.540 4.660A1 1 0 0 0 5 5.500z"/></svg></button><span class="garis"><i id="lgB"></i></span></div>
+<div id="laguB" class="sekilas" role="dialog" aria-label="Sedang diputar" hidden><div class="atas"><span>Sedang diputar</span><button id="lbX" class="ikon" aria-label="Tutup pemutar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  <img class="sampul" alt=""><div class="nama"><b id="lbJ"></b><span id="lbN"></span></div>
+  <div class="waktu"><input id="lgG" type="range" min="0" max="1000" value="0" aria-label="Kemajuan lagu"><span id="lgW">0:00</span><span id="lgT">0:00</span></div>
+  <div class="tombol"><button id="lbS" class="ikon" aria-label="Suka lagu ini" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.300C7.200 16.700 3.300 13.500 3.300 9.300A4.700 4.700 0 0 1 8 4.500c1.650 0 3.150.850 4 2.150.850-1.300 2.350-2.150 4-2.150a4.700 4.700 0 0 1 4.700 4.800c0 4.200-3.900 7.400-8.700 11z"/></svg></button><button id="lbP" class="ikon utama"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button><button id="lbL" class="ikon" aria-label="Lagu berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.500v13a1 1 0 0 0 1.540.840L16 13.200V18.500a.700.700 0 0 0 .700.700h1.600a.700.700 0 0 0 .700-.700v-13a.700.700 0 0 0-.700-.700h-1.600a.700.700 0 0 0-.700.700v5.300L6.540 4.660A1 1 0 0 0 5 5.500z"/></svg></button></div></div>
+<div id="petunjuk" class="sekilas" role="status" hidden><b id="ptJ"></b><span id="ptT"></span></div>
+<div id="latih" class="panel" hidden><p role="status"><small id="ltJ"></small><b id="ltT"></b></p><button id="ltB">Lewati</button></div>
+<div id="jurus"></div>
+<div id="aksi"><div id="booster"></div><button id="aksiB" hidden></button></div>
+<div id="fotoM" hidden><button id="fotoX" class="cta pucat">Tutup</button><p id="fotoP">Geser untuk memutar, cubit untuk mendekat</p><button id="fotoA" aria-label="Ambil foto"><span></span></button></div>
+<div id="fotoL" class="tirai" hidden><img id="fotoG" alt=""><div><p id="fotoT" role="status"></p><button id="fotoS" class="cta hijau" hidden>Simpan ke perangkat</button><button id="fotoU" class="cta">Foto lagi</button><button id="fotoK" class="cta pucat">Lanjut bermain</button></div></div>
+<div id="toko" class="tirai" hidden><div class="kotak" role="dialog" aria-labelledby="kJudul"><h2 id="kJudul"></h2><p id="kTeks" aria-live="polite"></p><div id="kIsi"></div><div id="kTombol"></div></div></div>
+<div id="bantuL" class="tirai" hidden><div class="kotak" role="dialog" aria-modal="true" aria-labelledby="bnJ"><div class="kepala"><h2 id="bnJ"></h2><span id="bnC" hidden>Dipelajari</span></div><p id="bnS"></p><canvas id="bnG" aria-hidden="true"></canvas><p id="bnT" aria-live="polite"></p><div class="dua"><button id="bnB" class="cta"></button><button id="bnU" class="cta pucat">Putar lagi</button></div></div></div>
+<div id="dialog" hidden><div><b id="dNama"></b><p id="dTeks"></p></div><button id="dLanjut" class="cta">Lanjut</button></div>
+<style>
+#poster{position:fixed;inset:0;z-index:60;padding:0;border:0;background:#e9c98f;display:block;width:100%;height:100%;overflow:hidden;transition:opacity .45s ease}
+#poster.pergi{opacity:0;pointer-events:none}
+#poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;opacity:0;transition:opacity .25s}
+#poster .tap{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(320px,76vw);padding:10px 18px;border-radius:999px;background:#012858;color:#fff;font-size:20px;font-weight:800;line-height:1.3;text-align:center;box-shadow:0 5px 0 rgba(1,20,48,.55);overflow:hidden}
+#poster .tap i{position:absolute;inset:0;background:#05707f;transform:scaleX(0);transform-origin:left;transition:transform .25s}#poster .tap span{position:relative}
+#poster.siap .tap{background:var(--kuning);color:#012858;box-shadow:0 5px 0 #b87400;animation:denyut 1.5s ease-in-out infinite}#poster.siap .tap i{display:none}
+@keyframes denyut{50%{transform:translateX(-50%) scale(1.05)}}
+@media (orientation:portrait){#poster img{object-position:50% 0}#poster .tap{bottom:max(34px,env(safe-area-inset-bottom))}}
+</style>
+<button id="poster" aria-label="Penjaga Angka, Petualangan Humus, Episode 1: Tanjab Barat. Ketuk untuk mulai"><img id="posterG" alt=""><script>{ const q=matchMedia("(orientation:portrait)"),a={},i=document.getElementById("posterG"),pasang=async()=>{ const f=q.matches?"poster-tegak.webp":"poster.webp";try{ const u=a[f]||=await fetch(f).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:"image/webp"})));if(f===(q.matches?"poster-tegak.webp":"poster.webp")){i.src=u;i.style.opacity=1} }catch{} };pasang();q.addEventListener("change",()=>document.getElementById("poster").hidden||pasang()) }</script><div class="tap"><i></i><span>Memuat…</span></div></button>
+<div id="awal" class="tirai"><div class="kotak"><div class="kepala"><h1>Penjaga Angka</h1><span class="menu"><button id="atur" class="cta pucat">Pengaturan</button><button id="dev" class="cta pucat">Pengembang</button></span></div>
+  <p><b>Misi: antar Humus ke sekolah. Lewati alun-alun dan WFC, naik speed boat, naik motor, lalu cari kelas sebelum bel.</b></p>
+  <p>Petunjuknya muncul sedikit demi sedikit saat kamu bermain.</p>
+  <p id="laptop">Di laptop: WASD, angka 1 sampai 6, dan E.</p>
+  <label class="nama" for="nama">Siapa nama panggilanmu?<input id="nama" type="text" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Contoh: Dina"></label><p id="namaP" role="alert" hidden>Isi nama panggilanmu dulu, ya.</p>
+  <div class="dua"><button id="mulai" class="cta" disabled>Memuat alun-alun…</button><button id="langsung0" class="cta pucat" disabled>Langsung ke WFC</button><button id="langsung" class="cta pucat" disabled>Langsung ke speed boat</button><button id="langsung2" class="cta pucat" disabled>Langsung ke jalan sekolah</button><button id="langsung3" class="cta pucat" disabled>Langsung ke sekolah</button></div></div></div>
+<div id="tamat" class="tirai" hidden><div class="kotak"><h2 id="tJudul">Pulau aman!</h2><p id="tTeks"></p><dl id="tIsi"></dl><p id="laguC" class="lagu" hidden></p><div class="dua"><button id="kapal" class="cta">Naik speed boat</button><button id="pamer" class="cta hijau">Kartu skor</button><button id="lagi" class="cta pucat">Ulang dari awal</button><button id="atur2" class="cta pucat">Pengaturan</button></div></div></div>
+
+<style>
+.nama{display:block;font-size:17px;font-weight:700;margin:10px 0 12px}.nama input{display:block;width:100%;height:50px;margin-top:4px;border:3px solid var(--navy);border-radius:14px;padding:0 14px;font:700 20px 'Baloo 2',system-ui;color:var(--navy);background:#fff;user-select:text;-webkit-user-select:text;touch-action:auto}
+.nama input:focus{outline:3px solid var(--tosca);outline-offset:1px}.kotak #namaP{color:#b3261e;font-weight:700;margin:-6px 0 10px}
+@media (max-height:430px){#awal h1{font-size:28px}#awal p{font-size:14px;line-height:1.25;margin:4px 0}#awal .kotak{padding:12px 18px;width:min(640px,100%)}#awal .nama{display:flex;align-items:center;gap:12px;margin:6px 0 8px}#awal .nama input{flex:1;height:44px;margin:0}#awal .cta{min-height:44px;font-size:16px;padding:2px 10px}}@media (pointer:coarse){#laptop{display:none}}
+.kepala{display:flex;align-items:center;justify-content:space-between;gap:12px}.kepala .cta{flex:none;width:auto;min-height:44px;font-size:16px;padding:4px 16px;margin:0}
+#devL{z-index:6}#devL .kotak{width:min(640px,100%)}#devL .namaDev{font-size:24px;line-height:1.15;font-weight:800;margin:10px 0 0}#devL .peran{margin:2px 0 0;color:#3d5673}#devL h3{font-size:18px;font-weight:800;margin:16px 0 0}
+#devL dl{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0 16px;margin:4px 0 0;font-size:15px;line-height:1.3}#devL dt,#devL dd{padding:7px 0;border-top:1px solid #d5e2ec}#devL dd{text-align:left}
+#namaH{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}#lv{flex:none}
+#skorL{z-index:6;gap:18px;padding:12px}#skorL img{display:block;max-height:calc(100dvh - 24px);max-width:min(52vw,520px);border-radius:18px;box-shadow:0 10px 30px rgba(0,10,30,.5);-webkit-touch-callout:default;touch-action:auto;user-select:auto;-webkit-user-select:auto}
+#skorL div{width:220px;display:flex;flex-direction:column;gap:10px}#skorL p{margin:0;font-size:16px;line-height:1.35}
+@media (orientation:portrait){#skorL{flex-direction:column}#skorL img{max-height:calc(100dvh - 270px);max-width:100%}#skorL div{width:min(360px,100%)}}
+</style>
+<style>
+.kepala{flex-wrap:wrap}.kepala .menu{display:flex;gap:8px}
+#petunjuk{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:18px;max-width:250px;padding:8px 14px 9px;border-radius:16px;background:var(--kuning);color:var(--navy);border:3px solid var(--navy);pointer-events:none;z-index:2;font-size:15px;line-height:1.22;font-weight:700;animation:masukP .28s ease-out backwards}#petunjuk.naik{bottom:152px;max-width:310px}
+#petunjuk b{display:block;font-size:18px;line-height:1.1;font-weight:800;margin-bottom:2px}#petunjuk span{display:block}@keyframes masukP{0%{transform:translateX(40px);opacity:0}100%{transform:none;opacity:1}}
+#latih{position:fixed;left:50%;top:10px;transform:translateX(-50%);width:min(340px,calc(100% - 340px));display:flex;align-items:center;gap:10px;padding:7px 8px 7px 14px;z-index:2}#latih p{flex:1;margin:0}#latih small{display:block;font-size:13px;line-height:1.1;color:var(--tosca)}#latih b{display:block;font-size:16px;line-height:1.15}
+#ltB{flex:none;min-height:44px;padding:2px 12px;border:2px solid var(--kuning);border-radius:14px;background:transparent;color:#fff;font-size:15px}
+#tangan{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-14px 0 0 -18px;pointer-events:none;animation:geserT 1.9s ease-in-out infinite}@keyframes geserT{0%,12%{transform:none;opacity:0}22%{transform:none;opacity:1}62%,76%{transform:translate(0,-46px);opacity:1}92%,100%{transform:translate(0,-46px);opacity:0}}
+.latihSoal #latih{top:86px;width:max-content;padding:6px 8px 6px 12px}.latihSoal.sungai #kabar{top:150px}
+#bantuL,#aturL{z-index:5}#bantuL .kotak{width:min(560px,100%);padding:16px 20px}#bantuL .kepala{flex-wrap:nowrap}#bnC{flex:none;background:#8ff0bd;border-radius:12px;padding:2px 12px;font-weight:800;font-size:15px}#bantuL #bnS{margin:2px 0 0;font-size:24px;line-height:1.15;font-weight:800;color:#01637f}#bnG{display:block;width:100%;height:150px;margin:4px 0 0}#bantuL #bnT{margin:4px 0 12px;font-size:17px;line-height:1.3;font-weight:700}
+.kotak p.saran{margin:4px 0 8px;padding:8px 12px;border-radius:12px;background:#fff1c9;font-weight:700;font-size:16px;line-height:1.3}
+#aturL h3{font-size:18px;font-weight:800;margin:14px 0 4px}#atN{font-weight:700;color:#3d5673}#aturL p{margin:8px 0 0}#atK{font-weight:700;font-size:15px;color:#0b6b43}
+#aturL .ket{font-size:15px;font-weight:700;color:#3d5673}#fotoB{position:fixed;left:198px;top:10px;width:44px;height:44px;padding:8px;border:2px solid var(--tosca);border-radius:14px;background:var(--kaca);line-height:0}#fotoB svg{width:100%;height:100%;display:block}.berlatih #fotoB{display:none}
+.foto #cipratan,.foto #hud,.foto #stik,.foto #jurus,.foto #aksi,.foto #petunjuk,.foto #latih,.foto #popup{visibility:hidden!important}.foto #hud *{visibility:hidden!important}
+#fotoM{position:fixed;inset:0;z-index:4;touch-action:none;cursor:grab}#fotoX{position:absolute;right:max(14px,env(safe-area-inset-right));top:14px;min-height:46px;font-size:17px;padding:2px 20px}
+#fotoP{position:absolute;left:50%;top:16px;transform:translateX(-50%);margin:0;padding:7px 16px;border-radius:14px;background:var(--kaca);color:#fff;font-size:16px;font-weight:700;line-height:1.2;text-align:center;pointer-events:none;max-width:calc(100% - 240px)}
+#fotoA{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:72px;height:72px;border:4px solid #fff;border-radius:50%;background:rgba(1,40,88,.35);padding:6px;line-height:0}#fotoA span{display:block;width:100%;height:100%;border-radius:50%;background:#fff}#fotoA:active span{transform:scale(.88)}
+/* mode tenang: semua pemberitahuan sekilas memudar. diatur dari js/notifikasi.js */
+.tenang .sekilas{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .35s ease,visibility 0s linear .35s!important}
+.opsi{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:6px 0;border:0;border-bottom:1px solid #d5e3ec;background:none;color:var(--navy);text-align:left}.opsi span{flex:1;min-width:0;line-height:1.2}.opsi b{display:block;font-size:18px;font-weight:800}.opsi small{display:block;font-size:14px;font-weight:600;color:#3a5674}
+.opsi i{flex:none;position:relative;width:52px;height:30px;border-radius:15px;background:#8fa3b3;transition:background .2s}.opsi i::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,12,34,.4);transition:transform .2s}.opsi[aria-checked=true] i{background:#0b7a50}.opsi[aria-checked=true] i::after{transform:translateX(22px)}.opsi:focus-visible{outline:3px solid var(--tosca);outline-offset:2px;border-radius:10px}
+#aturL p.ket{margin:8px 0 10px}#kartu{pointer-events:auto;cursor:pointer}#kartu:focus-visible{outline:3px solid var(--kuning)}
+#aturL.ringkas{position:fixed;right:max(10px,env(safe-area-inset-right));top:10px;width:262px;animation:laguNaik .26s ease-out both}#aturL.ringkas .lengkap{display:none}#aturL.ringkas .kotak{width:100%;max-height:calc(100dvh - 20px);padding:8px 16px 6px;border-radius:20px;box-shadow:0 12px 34px rgba(0,12,34,.5)}#aturL.ringkas h2{font-size:20px;margin:0}#aturL.ringkas .cta{min-height:44px;padding:2px 14px;border-radius:14px}#aturL.ringkas .opsi b{font-size:17px}#aturL.ringkas .opsi:last-child{border:0}
+/* pemutar lagu babak motor */
+#laguK{position:fixed;right:max(10px,env(safe-area-inset-right));top:158px;width:300px;height:58px;display:flex;align-items:center;overflow:hidden;border-radius:16px;background:rgba(1,40,88,.94);box-shadow:0 6px 18px rgba(0,12,34,.38);z-index:1;transition:width .32s cubic-bezier(.3,.9,.3,1),opacity .35s ease}
+#laguK.masuk{animation:laguMasuk .5s cubic-bezier(.2,.9,.3,1) both}@keyframes laguMasuk{0%{transform:translateX(112%)}100%{transform:none}}
+#laguK button,#laguB button{border:0;background:none;color:#fff;padding:0}#lgK{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:9px;padding:0 2px 0 8px!important;text-align:left;position:relative}
+#lgK .sampul{flex:none;width:42px;height:42px;border-radius:9px;object-fit:cover;background:var(--tosca)}#lgK .judul{min-width:0;flex:1;line-height:1.15}#lgK b,#lgK small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lgK b{font-size:14px;font-weight:700}#lgK small{font-size:13px;font-weight:600;color:#a9d6ea}
+.ikon{flex:none;width:44px;height:44px;display:grid;place-items:center;line-height:0;border-radius:50%}.ikon svg{width:26px;height:26px;fill:currentColor}.ikon:active svg{transform:scale(.88)}#laguK .ikon{width:40px}#lgL{margin-right:5px}
+#laguK .garis{position:absolute;left:10px;right:10px;bottom:3px;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}#lgB{display:block;height:100%;border-radius:2px;background:var(--tosca);transform:scaleX(0);transform-origin:left}
+#laguK .nada{position:absolute;left:8px;top:8px;width:42px;height:42px;border-radius:9px;background:rgba(1,40,88,.5);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding-bottom:11px;opacity:0;transition:opacity .25s}.nada i{width:4px;height:18px;border-radius:2px;background:var(--kuning);transform-origin:bottom;animation:nada .9s ease-in-out infinite alternate}.nada i:nth-child(2){animation-duration:.62s}.nada i:nth-child(3){animation-duration:.78s}@keyframes nada{0%{transform:scaleY(.25)}100%{transform:scaleY(1)}}.jeda .nada i{animation-play-state:paused;transform:scaleY(.2)}
+#laguK.kecil{width:58px}#laguK.kecil .judul,#laguK.kecil .ikon{visibility:hidden}#laguK.kecil .ikon{width:0;margin:0}#laguK.kecil .nada{opacity:1}
+#laguB{position:fixed;right:max(10px,env(safe-area-inset-right));top:10px;width:252px;max-height:calc(100dvh - 20px);padding:4px 16px 10px;border-radius:22px;background:linear-gradient(180deg,#0a4f86,#012858 62%);box-shadow:0 12px 34px rgba(0,12,34,.5);z-index:3;animation:laguNaik .26s ease-out backwards}@keyframes laguNaik{0%{transform:translateY(18px);opacity:0}100%{transform:none;opacity:1}}
+#laguB .atas{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:#bfe3f2}#laguB .atas .ikon{margin-right:-10px}
+#laguB .sampul{display:block;width:min(190px,100dvh - 248px);aspect-ratio:1;margin:0 auto;border-radius:16px;object-fit:cover;background:var(--tosca);box-shadow:0 8px 20px rgba(0,12,34,.42)}
+#laguB .nama{margin-top:8px;line-height:1.15}#laguB .nama b{display:block;font-size:20px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#laguB .nama span{font-size:15px;color:#a9d6ea}
+.waktu{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:13px;font-weight:700;line-height:1;color:#cfe8f4;font-variant-numeric:tabular-nums}#lgG{--p:0%;flex:1 0 100%;width:100%;height:28px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:none}
+#lgG::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--tosca) var(--p),rgba(255,255,255,.24) var(--p))}#lgG::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6.500px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,12,34,.5)}
+#lgG::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--tosca) var(--p),rgba(255,255,255,.24) var(--p))}#lgG::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff}
+#laguB .tombol{display:flex;align-items:center;justify-content:space-between;padding:2px 14px 0}#laguB .utama{width:58px;height:58px;background:var(--kuning);color:var(--navy)}#laguB .utama svg{width:32px;height:32px}#lbS svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}#lbS.suka{color:var(--kuning)!important}#lbS.suka svg{fill:currentColor}
+.kotak p.lagu{margin:-4px 0 12px;font-size:14px;line-height:1.3;font-weight:700;color:#3d5673}
+.foto #laguK,.foto #laguB{visibility:hidden!important}.foto #laguK *,.foto #laguB *{visibility:hidden!important}
+@media (max-width:560px){#aturL.ringkas{left:10px;right:10px;width:auto}}
+@media (max-width:560px){#laguK{top:auto;bottom:140px;right:12px}#laguB{left:10px;right:10px;width:auto;display:grid;grid-template-columns:92px 1fr;column-gap:14px;padding:4px 14px 8px}#laguB .atas,#laguB .waktu,#laguB .tombol{grid-column:1/-1}#laguB .sampul{width:92px}#laguB .atas .ikon{height:36px}#laguB .utama{width:54px;height:54px}#laguB .nama{align-self:center;margin:0}#laguB .tombol{padding:0 52px;margin-top:-4px}}
+@media (orientation:landscape){#fotoA{left:auto;right:max(20px,env(safe-area-inset-right));bottom:auto;top:50%;transform:translateY(-50%)}}
+#fotoL{z-index:6;gap:18px;padding:12px}#fotoL img{display:block;max-height:calc(100dvh - 24px);max-width:min(66vw,1000px);border-radius:14px;box-shadow:0 10px 30px rgba(0,10,30,.5);-webkit-touch-callout:default;touch-action:auto;user-select:auto;-webkit-user-select:auto}
+#fotoL div{width:200px;flex:none;display:flex;flex-direction:column;gap:10px}#fotoL p{margin:0;font-size:16px;line-height:1.35;color:#fff;font-weight:700}#fotoL .cta{font-size:18px;padding:4px 12px}
+@media (orientation:portrait){#fotoL{flex-direction:column}#fotoL img{max-width:100%;max-height:calc(100dvh - 260px)}#fotoL div{width:min(360px,100%)}#fotoP{top:74px;max-width:calc(100% - 32px)}}
+@media (max-width:560px){#fotoB{left:calc(50vw + 2px)}.raja #kabar{top:345px}}
+#atC table{width:100%;border-collapse:collapse;font-size:16px;line-height:1.2}#atC th{font-size:14px;font-weight:700;color:#3d5673;text-align:right;padding:4px 6px}#atC td{padding:6px;border-top:1px solid #d5e2ec;text-align:right;font-weight:800}#atC th:first-child,#atC td:first-child{text-align:left;padding-left:0}#atC td:first-child{font-weight:700}
+.pop.hp{font-size:27px;color:#8ff0bd}
+@media (max-width:560px){#petunjuk{right:12px;bottom:24px;max-width:calc(100vw - 150px)}#petunjuk.naik{bottom:228px;max-width:250px}#latih{top:252px;width:calc(100% - 32px)}.latihSoal #latih{top:326px;width:max-content;max-width:calc(100% - 32px)}.latihSoal.sungai #kabar{top:400px}#bantuL .kotak{padding:16px 16px}#bantuL h2{font-size:22px}}
+@media (max-width:420px){#atC th,#atC td{padding-left:3px;padding-right:3px}#atC td{font-size:15px}#atC th{font-size:13px}}
+@media (max-height:430px){#bantuL .kotak{padding:12px 20px}#bantuL h2{font-size:22px}#bnG{height:136px}#bantuL #bnT{margin-bottom:8px}#bantuL .cta{min-height:46px}#aturL .kotak{padding:12px 20px}#aturL h3{margin-top:10px}#atC td{padding:3px 6px}#aturL p{margin-top:4px}}
+</style>
+<!-- Kredit wajib CC BY 4.0: Asia 3D Assets, Pandhu Wibowo, github.com/PandhuWibowo/asia-3d-assets, creativecommons.org/licenses/by/4.0 -->
+<div id="devL" class="tirai" hidden><div class="kotak" role="dialog" aria-modal="true" aria-labelledby="devJ">
+  <div class="kepala"><h2 id="devJ">Pengembang</h2><button id="devT" class="cta pucat">Tutup</button></div>
+  <p class="namaDev">Rahmat Firmansyah, S.Pd.,&nbsp;Gr.</p><p class="peran">Pengembang game dan pencipta tokoh Humus</p>
+  <h3>Sumber aset 3D</h3>
+  <dl><dt>Orang, motor bebek, truk, gerobak, kelapa</dt><dd>Asia 3D Assets oleh Pandhu Wibowo, CC BY 4.0, diubah</dd>
+  <dt>Mobil, perahu nelayan, sampan</dt><dd>kayquer, CC0</dd>
+  <dt>Model 3D Humus</dt><dd>Rahmat Firmansyah, S.Pd., Gr., dibuat dengan Meshy</dd>
+  <dt>Batu, daun, bunga</dt><dd>Polygonal Mind, CC0</dd>
+  <dt>Ranting dan tanah</dt><dd>EZ-Tree oleh Daniel Greenheck, MIT</dd>
+  <dt>Tekstur aspal, semen, ubin, papan, dan bangunan</dt><dd>Poly Haven, CC0</dd>
+  <dt>Mesin 3D dan riak air</dt><dd>three.js, MIT</dd></dl>
+  <h3>Sumber suara</h3>
+  <dl><dt>Mesin, bel, klakson, lumpur, air, langkah</dt><dd>OpenGameArt dan Kenney, CC0</dd>
+  <dt>Burung, angin, jangkrik</dt><dd>Blanket, CC0 dan domain publik</dd>
+  <dt>Ayam, kodok, anjing, warga, malam desa</dt><dd>Moodist, lisensi Pixabay dan CC0</dd>
+  <dt>Robot dan tepuk tangan</dt><dd>PlinkFX dan Soundkit, CC0</dd>
+  <dt>Lagu Merdeka Belajar 2022</dt><dd>Ciptaan Rahmat Firmansyah</dd>
+  <dt>Drumband</dt><dd>Aransemen sendiri dari kumpulan suara Lavender, CC0</dd></dl>
+  <h3>Kelancaran di perangkat ini</h3>
+  <dl id="devK"></dl>
+</div></div>
+<div id="aturL" class="tirai" hidden><div class="kotak" role="dialog" aria-modal="true" aria-labelledby="atJ">
+  <div class="kepala"><h2 id="atJ">Pengaturan</h2><button id="atT" class="cta pucat">Tutup</button></div>
+  <div id="opsi"><button id="opT" class="opsi" role="switch" aria-checked="false"><span><b>Mode tenang</b><small>Sembunyikan notifikasi yang muncul sebentar di layar.</small></span><i></i></button><button id="opS" class="opsi" role="switch" aria-checked="true"><span><b>Suara</b></span><i></i></button><button id="opL" class="opsi" role="switch" aria-checked="true"><span><b>Lagu di babak motor</b></span><i></i></button></div>
+  <p class="ket lengkap">Saat bermain, ketuk kartu namamu untuk membuka pengaturan ini.</p>
+  <div class="dua lengkap"><button id="atP" class="cta">Ulangi petunjuk</button><button id="atL" class="cta">Ulangi latihan awal</button></div>  <h3 class="lengkap">Catatan belajar <span id="atN"></span></h3><div id="atC" class="lengkap"></div><p class="ket lengkap">Tingkat 1 dasar, 2 sedang, 3 menantang. Tingkat naik sesudah tiga kali berturut-turut langsung benar. Angka benar dan salah dihitung per percobaan jawaban.</p><p id="atK" class="lengkap" role="status"></p>
+</div></div>
+<div id="skorL" class="tirai" hidden role="dialog" aria-label="Kartu skor"><img id="skorG" alt="Kartu skor"><div><p id="skorP" aria-live="polite"></p><button id="skorU" class="cta" hidden>Unduh gambar</button><button id="skorS" class="cta hijau">Salin tulisan</button><button id="skorT" class="cta pucat">Tutup</button></div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>
+// poster pembuka: tampil sejak awal, menirukan kemajuan tombol Mulai, lalu memudar saat diketuk
+{ const p=document.getElementById('poster'),m=document.getElementById('mulai'),t=p.querySelector('.tap span'),g=p.querySelector('.tap i'),segar=()=>{ if(!m.disabled){p.classList.add('siap');t.textContent='Ketuk untuk mulai';return} const s=m.textContent,n=/(\d+)\s*%/.exec(s);t.textContent=/Gagal/.test(s)?s:n?'Memuat '+n[1]+'%':'Memuat…';if(n)g.style.transform='scaleX('+n[1]/100+')' };
+  new MutationObserver(segar).observe(m,{childList:true,characterData:true,subtree:true,attributes:true});segar();
+  p.onclick=()=>{ if(/Gagal/.test(t.textContent))return location.reload(); p.classList.add('pergi');setTimeout(()=>p.hidden=true,460) }; }
+</script>
+<script>addEventListener('error',e=>{const b=document.getElementById('mulai');if(b&&b.disabled)b.textContent='Gagal memuat, coba muat ulang'},true)</script>
+<script type="module" src="js/mulai.js"></script>
+</body>
+</html>
