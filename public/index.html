@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Penjaga Angka</title>
-<meta name="claude:search" content="Game petualangan 3D matematika berbahasa Indonesia. Pemain menggerakkan Humus berangkat sekolah, dimulai dari alun-alun kota Kuala Tungkal dengan tugu sebagai titik nol garis bilangan, di samping masjid ikonik kota, lalu melewati WFC Kuala Tungkal, titian di atas Sungai Pengabuan, dari sudut pandang atas seperti MMORPG, menembakkan gelembung positif dan negatif agar bilangan robot menjadi nol, membeli jajanan dengan uang jajan saat energi menipis, menolong warga untuk mendapat upah atau booster, melawan bos, menjawab soal dengan berdiri di garis bilangan raksasa, lalu mencari peti. Babak berikutnya mengemudikan speed boat di Sungai Pengabuan melewati gerbang jawaban bilangan bulat, lalu naik motor di jalan berlumpur memilih genangan paling dangkal, dan terakhir menolong tiga teman di sekolah lalu masuk ke kelas yang benar sebelum bel. Purwarupa untuk siswa SMP, topik bilangan bulat.">
+<meta name="description" content="Game 3D matematika: antar Humus ke sekolah sambil menjawab soal bilangan bulat.">
+<meta property="og:title" content="Penjaga Angka: Petualangan Humus, Episode 1"><meta property="og:description" content="Game 3D matematika: antar Humus ke sekolah sambil menjawab soal bilangan bulat."><meta property="og:type" content="website">
+<meta property="og:url" content="https://penjaga-angka.web.app/"><meta property="og:image" content="https://penjaga-angka.web.app/bagikan.jpg">
+<meta name="theme-color" content="#012858"><link rel="icon" href="ikon.png"><link rel="apple-touch-icon" href="ikon.png">
+<script>
+// di luar Claude: tombol simpan kartu skor dan foto memakai unduhan biasa
+window.claude = { use: async (n) => n === 'downloads' ? { async save({ filename, data }) { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); } } : null };
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
 <style>
