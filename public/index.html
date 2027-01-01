@@ -127,6 +127,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #poster .tap i{position:absolute;inset:0;background:#05707f;transform:scaleX(0);transform-origin:left;transition:transform .25s}#poster .tap span{position:relative}
 #poster.siap .tap{background:var(--kuning);color:#012858;box-shadow:0 5px 0 #b87400;animation:denyut 1.5s ease-in-out infinite}#poster.siap .tap i{display:none}
 @keyframes denyut{50%{transform:translateX(-50%) scale(1.05)}}
+@media (orientation:landscape) and (max-aspect-ratio:17/10){#poster img{object-position:10% 45%}}
+@media (orientation:landscape) and (max-aspect-ratio:3/2){#poster{background:#4a3a28}#poster img{height:89%;object-position:16% 45%}}
 @media (orientation:portrait){#poster img{object-position:50% 0}#poster .tap{bottom:max(34px,env(safe-area-inset-bottom))}}
 </style>
 <button id="poster" aria-label="Penjaga Angka, Petualangan Humus, Episode 1: Tanjab Barat. Ketuk untuk mulai"><img id="posterG" alt=""><script>{ const q=matchMedia("(orientation:portrait)"),a={},i=document.getElementById("posterG"),pasang=async()=>{ const f=q.matches?"poster-tegak.webp":"poster.webp";try{ const u=a[f]||=await fetch(f).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>URL.createObjectURL(new Blob([b],{type:"image/webp"})));if(f===(q.matches?"poster-tegak.webp":"poster.webp")){i.src=u;i.style.opacity=1} }catch{} };pasang();q.addEventListener("change",()=>document.getElementById("poster").hidden||pasang()) }</script><div class="tap"><i></i><span>Memuat…</span></div></button>
@@ -237,9 +239,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script>
 // poster pembuka: tampil sejak awal, menirukan kemajuan tombol Mulai, lalu memudar saat diketuk
-{ const p=document.getElementById('poster'),m=document.getElementById('mulai'),t=p.querySelector('.tap span'),g=p.querySelector('.tap i'),segar=()=>{ if(!m.disabled){p.classList.add('siap');t.textContent='Ketuk untuk mulai';return} const s=m.textContent,n=/(\d+)\s*%/.exec(s);t.textContent=/Gagal/.test(s)?s:n?'Memuat '+n[1]+'%':'Memuat…';if(n)g.style.transform='scaleX('+n[1]/100+')' };
+{ const p=document.getElementById('poster'),m=document.getElementById('mulai'),t=p.querySelector('.tap span'),g=p.querySelector('.tap i'),segar=()=>{ if(!m.disabled){p.classList.add('siap');t.textContent='Ketuk untuk mulai';return} const s=m.textContent,n=/(\d+)\s*%/.exec(s);t.textContent=/Gagal|belum bisa/.test(s)?s:n?'Memuat '+n[1]+'%':'Memuat…';if(n)g.style.transform='scaleX('+n[1]/100+')' };
   new MutationObserver(segar).observe(m,{childList:true,characterData:true,subtree:true,attributes:true});segar();
-  p.onclick=()=>{ if(/Gagal/.test(t.textContent))return location.reload(); p.classList.add('pergi');setTimeout(()=>p.hidden=true,460) }; }
+  p.onclick=()=>{ if(/Gagal|belum bisa/.test(t.textContent))return location.reload(); p.classList.add('pergi');setTimeout(()=>p.hidden=true,460) }; }
 </script>
 <script>addEventListener('error',e=>{const b=document.getElementById('mulai');if(b&&b.disabled)b.textContent='Gagal memuat, coba muat ulang'},true)</script>
 <script type="module" src="js/mulai.js"></script>
