@@ -1,11 +1,11 @@
 // sidik dan ukuran berkas berat, dibuat oleh daftar_berkas.py
 export const DAFTAR = {"air.jpg":["b6a8fc64af",67621],
   "bangunan.jpg":["e60ce1fad6",486398],
-  "guru.jpg":["d5126b3af4",81551],
+  "guru.webp":["9eafbe5893",96326],
   "humus.webp":["e56e4a40a9",162332],
   "js/alam-model.js":["53eca887a5",53435],
   "js/aset-model.js":["009f474f21",800497],
-  "js/guru-model.js":["6389867351",155346],
+  "js/guru-model.js":["0ea9f61ae3",485109],
   "js/humus-model.js":["3c16a7ac06",650401],
   "js/warga-model.js":["b7e985a0dd",1002040],
   "lagu/merdeka-belajar.jpg":["b3ed718c8d",84390],
