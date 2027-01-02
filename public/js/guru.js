@@ -30,11 +30,18 @@ const kacamata = () => {
   const [a, b] = ukuran.lensa; pipa([V([b[0] + A, b[1] + .006, b[2] + .0105]), V([(a[0] + b[0]) / 2, a[1] + .010, a[2] + .0125]), V([a[0] - A, a[1] + .006, a[2] + .0105])], .0024, 10); return gabung(g);
 };
 let ke = 0;
+// berdiri tegap: punggung, bahu, dan kaki diluruskan dari klip warga, gerak tangan saat bicara tetap. tunduk = sudut pandang ke bawah (radian), menoleh pelan
+const LURUS = [['pelvis', .9], ['spine_01', .9], ['spine_02', .9], ['spine_03', .85], ['neck_01', .9], ['head', .75], ['clavicle_l', .8], ['clavicle_r', .8], ['thigh_l', .8], ['thigh_r', .8], ['calf_l', .85], ['calf_r', .85], ['foot_l', .85], ['foot_r', .85]], QN = new T.Quaternion(), QP = new T.Quaternion(), EP = new T.Euler();
+function tegap(u) {
+  const t = u.tulang; for (const [n, k] of LURUS) t[n].quaternion.slerp(QN, k); t.pelvis.position.lerp(t.pelvis.userData.asal, .85); const p = (x, y, z) => QP.setFromEuler(EP.set(x, y, z));
+  t.spine_02.quaternion.multiply(p(-.035, 0, 0)); t.spine_03.quaternion.multiply(p(-.035, 0, 0)); t.neck_01.quaternion.multiply(p(.05, 0, 0)); for (const q of [1, -1]) t[q > 0 ? 'thigh_l' : 'thigh_r'].quaternion.multiply(p(0, 0, q * .035));
+  const a = u.tunduk || 0; u.kini = (u.kini ?? a) + (a - (u.kini ?? a)) * .16; t.neck_01.quaternion.multiply(p(u.kini * .4, 0, 0)); t.head.quaternion.multiply(p(u.kini * .6, 0, 0));
+}
 export function guruBerdiri() {
   const tl = rangkaBaru(ukuran.tulang), m = new T.SkinnedMesh(geo, kulit); m.add(tl[0]); m.updateMatrixWorld(true); m.bind(new T.Skeleton(tl)); m.castShadow = true;
   const muka = new T.SkinnedMesh(geoKepala, kulitKepala); muka.name = 'muka'; muka.castShadow = true; muka.frustumCulled = false; m.add(muka); muka.bind(m.skeleton, new T.Matrix4()); m.scale.setScalar(METER); m.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.3);
   const geser = ++ke * 1.9, u = m.userData; u.tulang = Object.fromEntries(tl.map((b) => [b.name, b])); u.urut = tl; u.klip = 'idle'; mainkan(tl, 'idle', geser); m.kepala = u.tulang.head; if (BERKACAMATA) { const k = kacamata(); k.name = 'kacamata'; m.kepala.add(k); }
-  m.onBeforeRender = () => { if (u.klip && u.akhir !== waktu.value) { u.akhir = waktu.value; mainkan(tl, u.klip, waktu.value + geser); } }; return m;
+  m.onBeforeRender = () => { if (u.klip && u.akhir !== waktu.value) { u.akhir = waktu.value; mainkan(tl, u.klip, waktu.value + geser); if (u.klip === 'idle' || u.klip === 'talk') tegap(u); } }; return m;
 }
 
 // posisi duduk di motor. semua titik memakai ukuran motor (meter), y = 0 di tanah
