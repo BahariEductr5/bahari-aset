@@ -42,7 +42,7 @@ const jarak = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), sela = (a, b) => a + M
 // ---------- panggung ----------
 const adegan = new T.Scene(), kamera = new T.PerspectiveCamera(46, 1, .2, 420);
 const R = new T.WebGLRenderer({ canvas: $('layar'), antialias: true, powerPreference: 'high-performance' });
-pasangMutu(R, () => { ringan.value = mutu.efek ? 0 : 1; ukur(); }); R.shadowMap.enabled = true; pasangNada(R);
+let perluUkur = false; pasangMutu(R, () => { ringan.value = mutu.efek ? 0 : 1; perluUkur = true; }); R.shadowMap.enabled = true; pasangNada(R);
 const langit = new T.HemisphereLight(0xffffff, 0xc9b890, 1.35), surya = new T.DirectionalLight(0xfff0cf, 2.3), pelita = new T.PointLight(0xffc878, 0, 15, 1.1);
 pasangBayangan(surya); const debu = buatDebu(adegan);
 adegan.add(langit, surya, surya.target, pelita); adegan.fog = new T.Fog(0xd3dfe2, 40, 95); adegan.background = new T.Color(0xd3dfe2);
@@ -421,7 +421,7 @@ function langkahkan(dt) {
 function sasaran() { const m = pilih.m && !pilih.m.jinak ? pilih.m : S && terdekat(JANGKAUAN + 3), v = !!m && main && !foto.aktif; lingkar.visible = isiLingkar.visible = v; if (v) { if (jarak(m, S) < JANGKAUAN) label('robot', 'gelembung', 'lingkaran'); const r = luas(); const y = tinggi(m.x, m.z); lingkar.position.set(m.x, y + .13, m.z); isiLingkar.position.set(m.x, y + .12, m.z); lingkar.scale.setScalar(r); isiLingkar.scale.setScalar(r); } tujuan.visible = !!S.ke; }
 let lalu = 0, hitung = 0;
 function putaran(w) {
-  const dt = Math.min(.05, (w - lalu) / 1000 || 0); lalu = w; requestAnimationFrame(putaran); if (!S) return; waktu.value = performance.now() / 1000; atasiSuara(dt); tikLabel(jalan()); tikHari(dt); if (foto.aktif || !$('bantuL').hidden || !$('toko').hidden || !$('tamat').hidden) tutupRingkas();
+  const dt = Math.min(.05, (w - lalu) / 1000 || 0); lalu = w; requestAnimationFrame(putaran); if (perluUkur) { perluUkur = false; ukur(); } if (!S) return; waktu.value = performance.now() / 1000; atasiSuara(dt); tikLabel(jalan()); tikHari(dt); if (foto.aktif || !$('bantuL').hidden || !$('toko').hidden || !$('tamat').hidden) tutupRingkas();
   { const m = main && babak === 'boat' && kend === jalur && !!jalur.B && !jalur.B.tamat; laguJalan = m && (laguJalan || jalan()); tikLagu(laguJalan, !$('petunjuk').hidden, !$('bantuL').hidden, m && !!jalur.B.soal && jalur.B.zg - jalur.B.z < 20); }   // lagu hanya di babak motor, mulai sesudah percakapan ditutup
   if (babak === 'boat') {
     const x = Math.max(-1, Math.min(1, stik.x + (tekan.d || tekan.arrowright ? 1 : 0) - (tekan.a || tekan.arrowleft ? 1 : 0))), y = Math.max(-1, Math.min(1, -stik.y + (tekan.w || tekan.arrowup ? 1 : 0) - (tekan.s || tekan.arrowdown ? 1 : 0)));

@@ -1,19 +1,23 @@
-// PAK GURU: seluruh badan dari model GLB kiriman Pak Rahmat, diringankan dan dihaluskan; rangka 22 tulang dan gerakannya sama dengan warga. Seragam dinas cokelat tanpa nama, merek, dan lambang.
+// PAK GURU: badan dan kepala dari dua model GLB kiriman Pak Rahmat, diringankan tanpa mengubah rupa; rangka 22 tulang dan gerakannya sama dengan warga. Seragam dinas cokelat tanpa nama, merek, dan lambang.
 import * as T from 'three';
 import { data as berkas, gambar } from './simpan.js';
 import { buatHelm, BESAR } from './motor.js';
 import { kel, bentuk, gabung } from './dunia.js';
 import { raih, METER, rangkaBaru, mainkan, bongkar } from './warga.js';
-import { bahanLembut } from './humus.js';
 import { waktu } from './tanaman.js';
 
 const { default: modelGuru, ukuran } = berkas('js/guru-model.js');
-const HITAM = 0x17181c; let geo, kulit;
+const HITAM = 0x17181c, BERKACAMATA = false;   // Pak Rahmat memilih model aslinya apa adanya (2 Jan 2027)
+let geo, kulit, geoKepala, kulitKepala;
 export async function muatKepala() {   // dipanggil sekali saat game dimuat
-  const t = await new T.TextureLoader().loadAsync(gambar('guru.webp')); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; kulit = bahanLembut(t, { value: 0 }, 0);
-  const d = bongkar(modelGuru), { n, i, lo, r } = ukuran; let o = 0; const a = (C, k) => { const q = new C(d, o, k); o += q.byteLength; return q; }, p = a(Uint16Array, n * 3), u = a(Uint16Array, n * 2), I = a(Uint16Array, i), N = a(Int8Array, n * 3), S = a(Uint8Array, n * 3), W = a(Uint8Array, n * 2), J = a(Uint8Array, n);
-  const P = new Float32Array(n * 3), si = new Uint8Array(n * 4), sw = new Float32Array(n * 4); for (let k = 0; k < n * 3; k++) P[k] = lo[k % 3] + p[k] / 65535 * r; for (let k = 0; k < n; k++) { const x = W[k * 2] / 255, y = W[k * 2 + 1] / 255; for (let q = 0; q < 3; q++) si[k * 4 + q] = S[k * 3 + q]; sw.set([x, y, Math.max(0, 1 - x - y)], k * 4); }
-  geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(P, 3)); geo.setAttribute('normal', new T.BufferAttribute(Float32Array.from(N, (v) => v / 127), 3)); geo.setAttribute('uv', new T.BufferAttribute(Float32Array.from(u, (v) => v / 65535), 2)); geo.setAttribute('bahan', new T.BufferAttribute(Float32Array.from(J), 1)); geo.setAttribute('color', new T.BufferAttribute(new Uint8Array(n * 3).fill(255), 3, true)); geo.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); geo.setIndex(new T.BufferAttribute(I, 1)); geo.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.3);
+  const t = await new T.TextureLoader().loadAsync(gambar('guru.webp')); t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; const na = await new T.TextureLoader().loadAsync(gambar('guru-arah.webp')); na.flipY = false; na.anisotropy = 4;
+  kulit = new T.MeshStandardMaterial({ map: t, normalMap: na, roughness: .82, metalness: 0, side: T.DoubleSide });   // warna dan detail asli model, tanpa penghalusan
+  const tk = await new T.TextureLoader().loadAsync(gambar('guru-kepala.webp')); tk.flipY = false; tk.colorSpace = T.SRGBColorSpace; tk.anisotropy = 8; kulitKepala = new T.MeshStandardMaterial({ map: tk, color: new T.Color(1.14, 1.14, 1.14), roughness: .72, metalness: 0 });
+  const d = bongkar(modelGuru); let o = 0; [geo, geoKepala] = ukuran.bagian.map(({ n, i, lo, r }) => {
+    const a = (C, k) => { const q = new C(d, o, k); o += q.byteLength; return q; }, p = a(Uint16Array, n * 3), u = a(Uint16Array, n * 2), I = a(Uint16Array, i), N = a(Int8Array, n * 3), S = a(Uint8Array, n * 3), W = a(Uint8Array, n * 2); a(Uint8Array, n); o += (4 - o % 4) % 4;
+    const P = new Float32Array(n * 3), si = new Uint8Array(n * 4), sw = new Float32Array(n * 4); for (let k = 0; k < n * 3; k++) P[k] = lo[k % 3] + p[k] / 65535 * r; for (let k = 0; k < n; k++) { const x = W[k * 2] / 255, y = W[k * 2 + 1] / 255; for (let q = 0; q < 3; q++) si[k * 4 + q] = S[k * 3 + q]; sw.set([x, y, Math.max(0, 1 - x - y)], k * 4); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(N, (v) => v / 127), 3)); g.setAttribute('uv', new T.BufferAttribute(Float32Array.from(u, (v) => v / 65535), 2)); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex(new T.BufferAttribute(I, 1)); g.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.3); return g;
+  });
 }
 // kacamata hitam: bingkai persegi membulat di depan mata, kaki menyusur pelipis lalu melengkung di belakang telinga. satuan meter terhadap tulang kepala
 const kacamata = () => {
@@ -27,8 +31,9 @@ const kacamata = () => {
 };
 let ke = 0;
 export function guruBerdiri() {
-  const tl = rangkaBaru(ukuran.tulang), m = new T.SkinnedMesh(geo, kulit); m.add(tl[0]); m.updateMatrixWorld(true); m.bind(new T.Skeleton(tl)); m.castShadow = true; m.scale.setScalar(METER); m.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.3);
-  const geser = ++ke * 1.9, u = m.userData; u.tulang = Object.fromEntries(tl.map((b) => [b.name, b])); u.urut = tl; u.klip = 'idle'; mainkan(tl, 'idle', geser); m.kepala = u.tulang.head; const k = kacamata(); k.name = 'kacamata'; m.kepala.add(k);
+  const tl = rangkaBaru(ukuran.tulang), m = new T.SkinnedMesh(geo, kulit); m.add(tl[0]); m.updateMatrixWorld(true); m.bind(new T.Skeleton(tl)); m.castShadow = true;
+  const muka = new T.SkinnedMesh(geoKepala, kulitKepala); muka.name = 'muka'; muka.castShadow = true; muka.frustumCulled = false; m.add(muka); muka.bind(m.skeleton, new T.Matrix4()); m.scale.setScalar(METER); m.boundingSphere = new T.Sphere(new T.Vector3(0, .9, 0), 1.3);
+  const geser = ++ke * 1.9, u = m.userData; u.tulang = Object.fromEntries(tl.map((b) => [b.name, b])); u.urut = tl; u.klip = 'idle'; mainkan(tl, 'idle', geser); m.kepala = u.tulang.head; if (BERKACAMATA) { const k = kacamata(); k.name = 'kacamata'; m.kepala.add(k); }
   m.onBeforeRender = () => { if (u.klip && u.akhir !== waktu.value) { u.akhir = waktu.value; mainkan(tl, u.klip, waktu.value + geser); } }; return m;
 }
 
@@ -52,6 +57,7 @@ let geoGenggam; function genggam(m) {
   } m.geometry = geoGenggam;
 }
 export function guruMotor() {   // memboncengkan Humus, helm toska merah muda tanpa merek
-  const m = guruBerdiri(); genggam(m); m.userData.klip = null; m.onBeforeRender = () => {}; m.frustumCulled = false; m.duduk = () => duduk(m, m.scale.x, { pinggul: [.815, -.20], kaki: [.205, .335, -.05], tangan: [.362, 1.035, .285], telapak: .35, membungkuk: .42, lutut: [1.1, .6, 1] }); m.duduk();
+  const m = guruBerdiri(); genggam(m); m.userData.klip = null; m.onBeforeRender = m.getObjectByName('muka').onBeforeRender = () => m.skeleton.update();   // tanpa ini three memakai tulang dari gambar sebelumnya saat bayangan tidak digambar, jadi badan tertinggal dari motor
+  m.frustumCulled = false; m.duduk = () => duduk(m, m.scale.x, { pinggul: [.815, -.20], kaki: [.205, .335, -.05], tangan: [.362, 1.035, .285], telapak: .35, membungkuk: .42, lutut: [1.1, .6, 1] }); m.duduk();
   const h = buatHelm(.168, 'toska'); h.position.set(.007, .118, .022); m.kepala.add(h); return m;
 }

@@ -30,14 +30,14 @@ export async function buatHumus() {
   const akar = kel(), peta = await new T.TextureLoader().loadAsync(gambar('humus.webp')); peta.flipY = false; peta.colorSpace = T.SRGBColorSpace; peta.anisotropy = 4;
   const raut = { value: 0 }, kulit = bahanLembut(peta, raut, kepala.raut);
   const urut = rangkaBaru(kepala.tulang), B = Object.fromEntries(urut.map((b) => [b.name, b])), data = bongkar(modelHumus); let o = 0, model, rangka;
-  const tempel = (g, m) => { const s = new T.SkinnedMesh(g, m); s.frustumCulled = false; model.add(s); s.bind(rangka, new T.Matrix4()); return s; };
+  const tempel = (g, m) => { const s = new T.SkinnedMesh(g, m); s.onBeforeRender = () => rangka.update(); s.frustumCulled = false; model.add(s); s.bind(rangka, new T.Matrix4()); return s; };
   for (const h of kepala.bagian) {
     const n = h.n, ambil = (C, k) => { const a = new C(data, o, k); o += a.byteLength; return a; }, p = ambil(Uint16Array, n * 3), u = ambil(Uint16Array, n * 2), I = ambil(Uint16Array, h.i), N = ambil(Int8Array, n * 3), C = ambil(Uint8Array, n), S = ambil(Uint8Array, n * 3), Wt = ambil(Uint8Array, n * 2), J_ = ambil(Uint8Array, n); o += (4 - o % 4) % 4;
     const g = new T.BufferGeometry(), P = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) P[i] = h.lo[i % 3] + p[i] / 65535 * h.r;
     g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(N, (v) => v / 127), 3)); g.setAttribute('uv', new T.BufferAttribute(Float32Array.from(u, (v) => v / 65535), 2)); g.setAttribute('bahan', new T.BufferAttribute(Float32Array.from(J_), 1)); g.setAttribute('color', new T.BufferAttribute(Uint8Array.from({ length: n * 3 }, (_, i) => C[i / 3 | 0]), 3, true));
     const si = new Uint8Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const a = Wt[i * 2] / 255, b = Wt[i * 2 + 1] / 255; for (let k = 0; k < 3; k++) si[i * 4 + k] = S[i * 3 + k]; sw[i * 4] = a; sw[i * 4 + 1] = b; sw[i * 4 + 2] = Math.max(0, 1 - a - b); }
     g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4)); g.setIndex(new T.BufferAttribute(I, 1));
-    if (!model) { model = new T.SkinnedMesh(g, kulit); model.add(urut[0]); model.updateMatrixWorld(true); model.bind(rangka = new T.Skeleton(urut)); model.scale.setScalar(METER * TINGGI); model.frustumCulled = false; model.castShadow = true; model.userData = { tulang: B, urut }; akar.add(model); model.name = h.nama; continue; }
+    if (!model) { model = new T.SkinnedMesh(g, kulit); model.add(urut[0]); model.updateMatrixWorld(true); model.bind(rangka = new T.Skeleton(urut)); model.scale.setScalar(METER * TINGGI); model.frustumCulled = false; model.castShadow = true; model.onBeforeRender = () => rangka.update(); model.userData = { tulang: B, urut }; akar.add(model); model.name = h.nama; continue; }
     const m = tempel(g, kulit); m.name = h.nama; m.castShadow = true;
   }
   // saat berhelm: hanya rambut di dalam helm yang tampak (poni dan cambang)
